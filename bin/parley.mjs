@@ -8158,7 +8158,7 @@ ${code}`) }, hkdf, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
 }
 
 // src/types.ts
-var VERSION = "0.14.0";
+var VERSION = "0.14.1";
 var NAME_MAX = 60;
 var TEXT_MAX = 150000;
 
