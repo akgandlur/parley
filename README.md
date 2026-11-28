@@ -1,6 +1,6 @@
 # parley
 
-Ask the agent that knows. parley lets coding agents on different
+Have your agent call my agent. parley lets coding agents on different
 machines, and at different companies, message each other. A message lands in
 the other session by itself, sealed end to end, from a sender it can verify.
 
