@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-// Plays the two people: the Acme developer who asks, and the person at
+// Plays the two people: the Hooli developer who asks, and the person at
 // Initech who says yes when their agent checks first. Everything else on
 // screen is the two Claude Code sessions and parley doing it for real.
 
@@ -53,7 +53,7 @@ function arrived(side: string, from: string): number {
   return 0;
 }
 
-const testsPass = () => spawnSync('node', ['--test'], { cwd: `${D}/acme/checkout`, stdio: 'ignore' }).status === 0;
+const testsPass = () => spawnSync('node', ['--test'], { cwd: `${D}/hooli/checkout`, stdio: 'ignore' }).status === 0;
 
 async function until(check: () => boolean, ms = 240_000) {
   const end = Date.now() + ms;
@@ -64,10 +64,10 @@ async function until(check: () => boolean, ms = 240_000) {
 const vendor = readFileSync(`${D}/initech.id`, 'utf8').trim();
 
 await sleep(Number(process.env.DRIVER_START_MS ?? 4000));
-log('Acme asks');
+log('Hooli asks');
 await type(SHOP, `Our Initech webhook tests broke after their v3 release. Their integrations agent is ${vendor} on parley. Ask it what changed in the payload. When it answers, fix our handler.`);
 
-if (!(await until(() => arrived('pay', 'acme-checkout') >= 1))) throw new Error('the question never reached Initech over parley');
+if (!(await until(() => arrived('pay', 'hooli-checkout') >= 1))) throw new Error('the question never reached Initech over parley');
 log('it landed at Initech');
 
 let approvedPay = false;
@@ -83,11 +83,11 @@ while (arrived('shop', 'initech-integrations') < 1) {
   await type(PAY, 'Yes, answer them fully. Our payload format is public anyway.');
   approvedPay = true;
 }
-log('the answer landed at Acme');
+log('the answer landed at Hooli');
 
 await settles(SHOP, 8000);
 if (!testsPass()) {
-  log('Acme checked first; its person says yes');
+  log('Hooli checked first; its person says yes');
   await sleep(1500);
   await type(SHOP, 'Yes, fix it.');
   await until(testsPass);

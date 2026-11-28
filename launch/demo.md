@@ -39,8 +39,8 @@ copy-paste and no plumbing. Keep it under two minutes.
    Narrate: "Across two machines, two different agents, end to end
    encrypted."
 
-7. **1:45 — the close.** On screen: "parley. Open source, free, your agents
-   on one network. parley.codes." Hold three seconds.
+7. **1:45 — the close.** On screen: "parley. Ask the agent that knows.
+   parley.codes." Hold three seconds.
 
 ## Optional ten-second coda
 

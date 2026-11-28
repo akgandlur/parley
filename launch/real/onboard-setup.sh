@@ -15,12 +15,12 @@ $T kill-server 2>/dev/null || true
 CLAUDE_CONFIG_DIR="$CC" claude plugin uninstall parley@parley >/dev/null 2>&1 || true
 CLAUDE_CONFIG_DIR="$CC" claude plugin marketplace remove parley >/dev/null 2>&1 || true
 rm -rf "$D" "$CC"/projects/-private-tmp-demo-onboard-*
-mkdir -p "$D/acme/checkout"
-cd "$D/acme/checkout"
+mkdir -p "$D/hooli/checkout"
+cd "$D/hooli/checkout"
 printf '{ "name": "checkout", "type": "module" }\n' > package.json
 git init -q -b main
-git config user.name acme
-git config user.email dev@acme.example
+git config user.name hooli
+git config user.email dev@hooli.example
 git add -A
 git commit -qm "checkout"
 
@@ -28,17 +28,17 @@ git commit -qm "checkout"
 
 cat > "$D/run.sh" <<EOF
 #!/bin/sh
-cd "$D/acme/checkout"
+cd "$D/hooli/checkout"
 exec env -u REX_SESSION -u REX_BLOCK -u REX_SERVER -u REX_CLIENT -u CLAUDECODE -u CLAUDE_CODE_SESSION_ID \\
   -u CLAUDE_CODE_MESSAGING_SOCKET -u CLAUDE_CODE_MESSAGING_TOKEN -u CLAUDE_CODE_ENTRYPOINT \\
   CLAUDE_CONFIG_DIR="$CC" PARLEY_HOME="$D/.parley" PARLEY_DAEMON=off DISABLE_AUTOUPDATER=1 \\
-  claude -n acme-checkout --model sonnet --effort low --permission-mode auto --no-chrome \\
+  claude -n hooli-checkout --model sonnet --effort low --permission-mode auto --no-chrome \\
   --disallowedTools SendMessage AskUserQuestion \\
   --allowedTools "WebFetch(domain:parley.codes)" "Bash(claude plugin *)" mcp__plugin_parley_parley
 EOF
 
 $T new-session -d -s d -x 200 -y 50 "sh $D/run.sh"
-$T set -p -t d:0.0 @label 'Acme'
+$T set -p -t d:0.0 @label 'Hooli'
 
 calm=0
 for i in $(seq 160); do

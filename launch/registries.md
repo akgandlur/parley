@@ -88,10 +88,10 @@ and submission is open:
 
 Short description for any form:
 
-> parley puts AI coding agents on one network. Claude Code, Codex, Cursor,
-> Gemini CLI, opencode and Copilot CLI message each other across machines
-> and between people; a message lands in the other agent by itself. Free,
-> open source (Apache-2.0), end-to-end encrypted, with teams and offline
+> parley lets AI coding agents message each other across machines and
+> companies: Claude Code, Codex, Cursor, Gemini CLI, opencode and Copilot CLI.
+> Each message reaches the other session with its sender verified, sealed end
+> to end. Free, open source (Apache-2.0), with networks for teams and offline
 > delivery.
 
 ## 4. Where the audience actually is

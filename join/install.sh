@@ -91,10 +91,10 @@ for a in $agents; do
 done
 
 say ""
-say "The first time a session on this machine is on parley, its list of agents shows a link: open it, sign in with your email, and the machine is on your account."
+say "Next: the first parley session on this machine prints a sign-in link. Open it and enter the code emailed to you to link this machine to your account."
 if [ -n "$invite" ]; then
-  say "Then open your invite link while signed in, to join the network: $invite"
+  say "Then open this invite while signed in to add your account to it: $invite"
 else
-  say "To put a team on one network, make one at https://parley.codes/networks and share its invite link."
+  say "Working with a team? Create a network at https://parley.codes/networks and send its invite link to the others."
 fi
 exit $status

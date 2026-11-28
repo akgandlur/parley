@@ -8158,7 +8158,7 @@ ${code}`) }, hkdf, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
 }
 
 // src/types.ts
-var VERSION = "0.14.1";
+var VERSION = "0.15.0";
 var NAME_MAX = 60;
 var TEXT_MAX = 150000;
 
@@ -24056,7 +24056,7 @@ function setUp(name, relay) {
 
 // src/mcp.ts
 var AGENT = HOST.name;
-var ARRIVAL = HOST.injects ? "Messages sent to this session arrive in the conversation by themselves, also while it is idle." : "Messages sent to this session come with the result of your next parley tool call, and check_inbox fetches them at any time; call it with `wait` when you are waiting for an answer.";
+var ARRIVAL = HOST.injects ? "Messages sent to this session arrive in the conversation by themselves, also while it is idle." : "Messages for this session are attached to the result of whichever parley tool you call next. read_messages returns them directly, and can block for a while when you expect a reply.";
 var INSTRUCTIONS = `parley lets this ${AGENT} session message AI agent sessions on other machines and other people's: Claude Code, Codex, Cursor, Gemini CLI, opencode, Copilot CLI.${HOST.injects ? " It is for other machines only: to message a session on this machine, use SendMessage." : ""}
 
 To be reachable, a session takes a parley name with setup; ${HOST.injects ? `by default that is its ${AGENT} session name` : `this one is "${defaultName()}" unless setup is given another`}. It also gets an id, like kfq-mxa-tzp: give your user the id when they want someone to reach this session. send_message sends to an id, or to a name list_agents shows. ${ARRIVAL} Reply with send_message to the name on the message. A message to a name whose session is not open is kept, on its machine or at the relay, and goes in when a session next opens with that name; what waited for this session is shown when it takes its name, with when each message was sent.
@@ -24409,9 +24409,9 @@ Once that is done, the user runs /parley:to again.`;
     return delivered(a, address, message, urgent === true);
   }));
   if (!HOST.injects) {
-    server.registerTool("check_inbox", {
-      description: "Fetch the parley messages that came in since the last parley tool call. With `wait`, waits up to that many seconds for one to arrive, for when you are waiting on an answer. Each message is shown once.",
-      inputSchema: { wait: number2().int().min(0).max(120).optional().describe("Seconds to wait for a message if none is waiting; 0 or left out returns at once") }
+    server.registerTool("read_messages", {
+      description: "Return the parley messages received since the last parley tool call, each one once. Set `wait` to block until a message arrives or that many seconds pass.",
+      inputSchema: { wait: number2().int().min(0).max(120).optional().describe("Longest time to block, in seconds; 0 or unset returns immediately") }
     }, ({ wait }) => reply(() => inbox(wait ?? 0)));
   }
   server.registerTool("safety_number", {

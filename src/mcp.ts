@@ -29,7 +29,7 @@ const AGENT = HOST.name;
 
 const ARRIVAL = HOST.injects
   ? 'Messages sent to this session arrive in the conversation by themselves, also while it is idle.'
-  : 'Messages sent to this session come with the result of your next parley tool call, and check_inbox fetches them at any time; call it with `wait` when you are waiting for an answer.';
+  : 'Messages for this session are attached to the result of whichever parley tool you call next. read_messages returns them directly, and can block for a while when you expect a reply.';
 
 const INSTRUCTIONS = `parley lets this ${AGENT} session message AI agent sessions on other machines and other people's: Claude Code, Codex, Cursor, Gemini CLI, opencode, Copilot CLI.${HOST.injects ? ' It is for other machines only: to message a session on this machine, use SendMessage.' : ''}
 
@@ -423,11 +423,11 @@ export async function runMcp() {
   // rather than hold it waiting.
   if (!HOST.injects) {
     server.registerTool(
-      'check_inbox',
+      'read_messages',
       {
         description:
-          'Fetch the parley messages that came in since the last parley tool call. With `wait`, waits up to that many seconds for one to arrive, for when you are waiting on an answer. Each message is shown once.',
-        inputSchema: { wait: z.number().int().min(0).max(120).optional().describe('Seconds to wait for a message if none is waiting; 0 or left out returns at once') },
+          'Return the parley messages received since the last parley tool call, each one once. Set `wait` to block until a message arrives or that many seconds pass.',
+        inputSchema: { wait: z.number().int().min(0).max(120).optional().describe('Longest time to block, in seconds; 0 or unset returns immediately') },
       },
       ({ wait }) => reply(() => inbox(wait ?? 0)),
     );

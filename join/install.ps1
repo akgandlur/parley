@@ -58,7 +58,7 @@ foreach ($a in $agents) {
 }
 
 Write-Host ''
-Write-Host 'The first time a session on this machine is on parley, its list of agents shows a link: open it, sign in with your email, and the machine is on your account.'
-if ($Invite) { Write-Host "Then open your invite link while signed in, to join the network: $Invite" }
-else { Write-Host 'To put a team on one network, make one at https://parley.codes/networks and share its invite link.' }
+Write-Host 'Next: the first parley session on this machine prints a sign-in link. Open it and enter the code emailed to you to link this machine to your account.'
+if ($Invite) { Write-Host "Then open this invite while signed in to add your account to it: $Invite" }
+else { Write-Host 'Working with a team? Create a network at https://parley.codes/networks and send its invite link to the others.' }
 if (-not $ok) { exit 1 }

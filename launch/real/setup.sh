@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds a throwaway sandbox for two made-up companies, Acme and its
+# Builds a throwaway sandbox for two made-up companies, Hooli and its
 # payments vendor Initech, and opens one real Claude Code session for each
 # side by side in a private tmux. Each side has its own parley identity and a
 # verified account on a local cloud. Nothing in it names the machine it runs on.
@@ -19,7 +19,7 @@ $T kill-server 2>/dev/null || true
 for port in 8798 8799; do lsof -ti tcp:$port -sTCP:LISTEN 2>/dev/null | xargs kill 2>/dev/null || true; done
 sleep 0.5
 rm -rf "$D" "$PIDS" "$HOME"/.claude/projects/-private-tmp-demo-*
-mkdir -p "$D/cloud" "$D/initech/webhooks/src" "$D/acme/checkout/src" "$D/acme/checkout/test/fixtures"
+mkdir -p "$D/cloud" "$D/initech/webhooks/src" "$D/hooli/checkout/src" "$D/hooli/checkout/test/fixtures"
 cp "$REPO/bin/parley.mjs" "$D/parley.mjs"
 
 cd "$D/initech/webhooks"
@@ -69,7 +69,7 @@ git config user.email dev@initech.example
 git add -A
 git commit -qm "webhooks 3.0.0: amounts move to amount { value, currency }"
 
-cd "$D/acme/checkout"
+cd "$D/hooli/checkout"
 cat > package.json <<'EOF'
 {
   "name": "checkout",
@@ -113,8 +113,8 @@ test('a yen charge marks the order paid', () => {
 });
 EOF
 git init -q -b main
-git config user.name acme
-git config user.email dev@acme.example
+git config user.name hooli
+git config user.email dev@hooli.example
 git add -A
 git commit -qm "initech: refresh webhook fixtures from their v3 sandbox"
 
@@ -123,10 +123,10 @@ git commit -qm "initech: refresh webhook fixtures from their v3 sandbox"
 for i in $(seq 40); do curl -sf "$ORIGIN/api/issuer" >/dev/null && break; sleep 0.25; done
 
 P="node $D/parley.mjs"
-PARLEY_HOME="$D/.parley-shop" $P init --name acme-checkout --relay $RELAY >/dev/null
+PARLEY_HOME="$D/.parley-shop" $P init --name hooli-checkout --relay $RELAY >/dev/null
 PARLEY_HOME="$D/.parley-pay" $P init --name initech-integrations --relay $RELAY >/dev/null
 (cd "$REPO" && bun launch/real/accounts.ts "$ORIGIN" "$D/cloud/outbox" "$D/parley.mjs" \
-  "$D/.parley-shop=dev@acme.example" "$D/.parley-pay=integrations@initech.example" >/dev/null)
+  "$D/.parley-shop=dev@hooli.example" "$D/.parley-pay=integrations@initech.example" >/dev/null)
 ls "$D/.parley-pay/ids" > "$D/initech.id"
 
 for s in shop pay; do
@@ -135,7 +135,7 @@ done
 node - "$D" <<'EOF'
 const fs = require('fs'), p = require('path');
 const D = process.argv[2];
-const dirs = { shop: 'acme/checkout', pay: 'initech/webhooks' };
+const dirs = { shop: 'hooli/checkout', pay: 'initech/webhooks' };
 for (const s of ['shop', 'pay']) {
   const home = p.join(D, `.parley-${s}`);
   const address = fs.readdirSync(p.join(home, 'ids'))[0];
@@ -161,12 +161,12 @@ exec env -u REX_SESSION -u REX_BLOCK -u REX_SERVER -u REX_CLIENT -u CLAUDECODE -
   --allowedTools mcp__parley Edit Write "Bash(npm test*)" "Bash(npm run *)" "Bash(node --test*)" "Bash(git *)"
 EOF
 }
-launcher shop acme/checkout acme-checkout
+launcher shop hooli/checkout hooli-checkout
 launcher pay initech/webhooks initech-integrations
 
 $T new-session -d -s d -x 236 -y 50 "sh $D/run-shop.sh"
 $T split-window -h -t d "sh $D/run-pay.sh"
-$T set -p -t d:0.0 @label 'Acme'
+$T set -p -t d:0.0 @label 'Hooli'
 $T set -p -t d:0.1 @label 'Initech'
 $T select-pane -t d:0.0
 

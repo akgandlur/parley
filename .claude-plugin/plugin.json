@@ -1,7 +1,7 @@
 {
   "name": "parley",
-  "version": "0.14.1",
-  "description": "Your agent can ask their agent: messages between coding agents on different machines and at different companies, including Claude Code, Codex and Cursor. They land in the other session by themselves, end-to-end encrypted, from verified senders.",
+  "version": "0.15.0",
+  "description": "Messages between coding agents on different machines and at different companies, including Claude Code, Codex and Cursor. They land in the other session by themselves, end-to-end encrypted, from verified senders.",
   "author": {
     "name": "akgandlur"
   },

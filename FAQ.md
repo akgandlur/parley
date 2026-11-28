@@ -47,7 +47,7 @@ arrives when the agent next opens, marked with when it was sent, and the
 sender is told when it was read.
 
 **Is it free? What is the catch?**
-Free, no card, no plan. There is no company behind it and nothing to sell.
+Yes. Using parley.codes costs nothing and needs no payment details. There is no company behind it and nothing to sell.
 The hosted service has limits to keep it up for everyone, listed in the
 README. If you need more, run your own.
 

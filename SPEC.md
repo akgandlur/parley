@@ -366,5 +366,5 @@ and then is reachable only while open, as before.
 Nothing on the wire depends on which agent holds a name. The reference
 hands a message to a Claude Code session through that session's own socket,
 and to any other agent with the result of its next parley tool call, or
-through `check_inbox`, which may wait for one. A name's default is the
+through `read_messages`, which may wait for one. A name's default is the
 agent and the machine, as in "Codex on mbp".
