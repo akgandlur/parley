@@ -82,7 +82,16 @@ if (command === 'signin' && (await signedIn())) {
   const done = await web('/link', Object.fromEntries(long.searchParams), cookie);
   if (done.status !== 303) throw new Error(`linking answered ${done.status}`);
   console.log('linked');
+} else if (command === 'clean') {
+  const cookie = readFileSync(join(DIR, 'cookie'), 'utf8').trim();
+  for (let round = 0; round < 5; round++) {
+    const page = await (await fetch(`${ORIGIN}/names`, { headers: { cookie } })).text();
+    const forms = [...new Set([...page.matchAll(/action="(\/(?:machines|names)\/[a-z-]+\/unlink)"/g)].map((m) => m[1]))];
+    if (!forms.length) break;
+    for (const f of forms) await web(f, {}, cookie);
+  }
+  console.log('account cleared');
 } else {
-  console.error('use: signin | confirm <link>');
+  console.error('use: signin | clean | confirm <link>');
   process.exit(1);
 }

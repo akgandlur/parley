@@ -60,7 +60,20 @@ const linked = () => {
 await sleep(Number(process.env.DRIVER_START_MS ?? 4000));
 mark('start');
 await type('Join parley: https://parley.codes');
-if (!(await until(installed, 240_000))) throw new Error('the plugin was never installed');
+const approving = async () => {
+  const end = Date.now() + 240_000;
+  while (Date.now() < end && !installed()) {
+    if (/Do you want to proceed\?/.test(screen())) {
+      await sleep(1500);
+      tmux('send-keys', '-t', PANE, 'Enter');
+      mark('approved');
+      await sleep(2000);
+    }
+    await sleep(400);
+  }
+  return installed();
+};
+if (!(await approving())) throw new Error('the plugin was never installed');
 await settles(5000);
 mark('installed');
 

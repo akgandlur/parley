@@ -24,7 +24,8 @@ git config user.email dev@hooli.example
 git add -A
 git commit -qm "checkout"
 
-(cd "$REPO" && bun launch/real/parley-signin.ts signin) >&2
+(cd "$REPO" && bun launch/real/parley-signin.ts signin && bun launch/real/parley-signin.ts clean) >&2
+PARLEY_HOME="$D/.parley" bun -e "import { newIdentity } from '$REPO/src/crypto.ts'; import { writeJson } from '$REPO/src/home.ts'; writeJson('$D/.parley', 'machine.json', newIdentity('hooli-laptop'), true)"
 
 cat > "$D/run.sh" <<EOF
 #!/bin/sh
@@ -32,9 +33,9 @@ cd "$D/hooli/checkout"
 exec env -u REX_SESSION -u REX_BLOCK -u REX_SERVER -u REX_CLIENT -u CLAUDECODE -u CLAUDE_CODE_SESSION_ID \\
   -u CLAUDE_CODE_MESSAGING_SOCKET -u CLAUDE_CODE_MESSAGING_TOKEN -u CLAUDE_CODE_ENTRYPOINT \\
   CLAUDE_CONFIG_DIR="$CC" PARLEY_HOME="$D/.parley" PARLEY_DAEMON=off DISABLE_AUTOUPDATER=1 \\
-  claude -n hooli-checkout --model sonnet --effort low --permission-mode auto --no-chrome \\
+  claude -n hooli-checkout --model sonnet --effort low --permission-mode manual --no-chrome \\
   --disallowedTools SendMessage AskUserQuestion \\
-  --allowedTools "WebFetch(domain:parley.codes)" "Bash(claude plugin *)" mcp__plugin_parley_parley
+  --allowedTools "WebFetch(domain:parley.codes)" mcp__plugin_parley_parley
 EOF
 
 $T new-session -d -s d -x 200 -y 50 "sh $D/run.sh"
