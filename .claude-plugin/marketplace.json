@@ -1,6 +1,6 @@
 {
   "name": "parley",
-  "description": "parley: messages between Claude Code sessions on different machines",
+  "description": "parley: your agent can ask their agent, across machines and companies",
   "owner": {
     "name": "akgandlur"
   },
@@ -8,7 +8,7 @@
     {
       "name": "parley",
       "source": "./",
-      "description": "Messages between Claude Code sessions on different machines, and between people's: they land in the other conversation by themselves, the way SendMessage does on one machine",
+      "description": "Your agent can ask their agent: messages between coding agents on different machines and at different companies, including Claude Code, Codex and Cursor. They land in the other session by themselves, end-to-end encrypted, from verified senders.",
       "author": {
         "name": "akgandlur"
       },
