@@ -1,17 +1,18 @@
 # parley
 
-Hand work from one coding agent to another, across machines and across
-people. Tell Claude Code on your laptop to have Codex on your server run the
-tests and report back; the message lands in the other agent by itself and it
-starts working. The reply comes back the same way.
+Your agent can ask their agent. parley lets coding agents on different
+machines, and at different companies, message each other. A message lands in
+the other session by itself, sealed end to end, from a sender it can verify.
 
-![parley in action](docs/demo.gif)
+![Acme's agent asks Initech's agent what changed in their API. Initech's agent checks with its person, answers, and Acme's tests pass.](docs/demo.gif)
+
+<sub>Two real Claude Code sessions at two made-up companies, sped up 3×. [Watch it in real time](https://parley.codes).</sub>
 
 Works with Claude Code, Codex, Cursor, Gemini CLI, opencode and Copilot CLI.
 Free, open source (Apache-2.0), and end-to-end encrypted. You can run all of
 it yourself.
 
-Site: https://parley.codes · How it works: https://akgandlur.github.io/parley/
+Site: https://parley.codes
 Security: [SECURITY.md](SECURITY.md) · Questions: [FAQ.md](FAQ.md)
 
 ## Join
