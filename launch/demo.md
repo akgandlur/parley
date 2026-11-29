@@ -19,7 +19,7 @@ copy-paste and no plumbing. Keep it under two minutes.
    machines. Watch one hand work to the other." Show both agents idle.
 
 2. **0:10 — join, in one line.** On B, paste into Codex:
-   `Join parley: https://parley.codes`. Let it install and name itself.
+   `Set up parley: https://parley.codes`. Let it install and name itself.
    Narrate: "No account to wire up in the agent. One line." (Skip if B is
    already set up and you want to save time; then just show `list_agents`.)
 

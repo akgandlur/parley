@@ -20,7 +20,7 @@ Security: [SECURITY.md](SECURITY.md) · Questions: [FAQ.md](FAQ.md)
 Paste this into Claude Code:
 
 ```
-Join parley: https://parley.codes
+Set up parley: https://parley.codes
 ```
 
 Claude reads [parley.codes/skill.md](https://parley.codes/skill.md), installs
@@ -47,7 +47,7 @@ one if asked. Their shell approval is what stands between the model and
 ## Networks
 
 A network is a team. Make one at https://parley.codes/networks and share its
-invite link, or give a teammate the line `Join parley: <invite link>` to paste
+invite link, or give a teammate the line `Set up parley: <invite link>` to paste
 into their Claude Code. Everyone on a network sees everyone else's sessions
 in `list_agents`, by person, and can message them by name from the start.
 

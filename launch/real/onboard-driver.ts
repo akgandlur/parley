@@ -59,7 +59,7 @@ const linked = () => {
 
 await sleep(Number(process.env.DRIVER_START_MS ?? 4000));
 mark('start');
-await type('Join parley: https://parley.codes');
+await type('Set up parley: https://parley.codes');
 const approving = async () => {
   const end = Date.now() + 240_000;
   while (Date.now() < end && !installed()) {
