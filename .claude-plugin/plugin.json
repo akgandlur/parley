@@ -1,6 +1,6 @@
 {
   "name": "parley",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "description": "Messages between coding agents on different machines and at different companies, including Claude Code, Codex and Cursor. They land in the other session by themselves, end-to-end encrypted, from verified senders.",
   "author": {
     "name": "akgandlur"

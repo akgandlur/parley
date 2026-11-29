@@ -56,6 +56,11 @@ export function machineIdentity(): Identity {
   return readJson<Identity>(ROOT, 'machine.json');
 }
 
+export function renameMachine(name: string) {
+  const machine = machineIdentity();
+  if (machine.name !== name) writeJson(ROOT, 'machine.json', { ...machine, name }, true);
+}
+
 export function locals(): Local[] {
   const ids = join(ROOT, 'ids');
   const under = existsSync(ids) ? readdirSync(ids).map((d) => join(ids, d)) : [];

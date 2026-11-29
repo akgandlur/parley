@@ -3,7 +3,7 @@ import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { readAttestation } from './attest';
 import { signText, type Identity } from './crypto';
-import { machineIdentity, readJson, writeJson } from './home';
+import { machineIdentity, readJson, renameMachine, writeJson } from './home';
 
 const RENEW_LEFT_MS = 18 * 3600_000;
 const CHECK_MS = 2 * 60_000;
@@ -115,7 +115,8 @@ export function startAccount(
       body,
       signal: AbortSignal.timeout(15_000),
     });
-    const reply = (await res.json().catch(() => ({}))) as Partial<AttestFile> & { error?: string };
+    const reply = (await res.json().catch(() => ({}))) as Partial<AttestFile> & { error?: string; machine?: unknown };
+    if (typeof reply.machine === 'string' && reply.machine.trim()) renameMachine(reply.machine.trim().slice(0, 60));
     if (res.status === 403 && (reply.error === 'not linked' || reply.error === 'banned')) {
       if (refusal !== reply.error) log(`the cloud says this name is ${reply.error}`);
       if (reply.error === 'not linked' && url && (!link || link.to !== url || Date.now() - link.at > LINK_FRESH_MS)) {

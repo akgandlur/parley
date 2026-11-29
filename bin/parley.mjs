@@ -7104,6 +7104,11 @@ function machineIdentity() {
   }
   return readJson(ROOT, "machine.json");
 }
+function renameMachine(name) {
+  const machine = machineIdentity();
+  if (machine.name !== name)
+    writeJson(ROOT, "machine.json", { ...machine, name }, true);
+}
 function locals() {
   const ids = join(ROOT, "ids");
   const under = existsSync(ids) ? readdirSync(ids).map((d) => join(ids, d)) : [];
@@ -7354,6 +7359,8 @@ ${digest}`)
       signal: AbortSignal.timeout(15000)
     });
     const reply = await res.json().catch(() => ({}));
+    if (typeof reply.machine === "string" && reply.machine.trim())
+      renameMachine(reply.machine.trim().slice(0, 60));
     if (res.status === 403 && (reply.error === "not linked" || reply.error === "banned")) {
       if (refusal !== reply.error)
         log(`the cloud says this name is ${reply.error}`);
@@ -8158,7 +8165,7 @@ ${code}`) }, hkdf, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
 }
 
 // src/types.ts
-var VERSION = "0.15.0";
+var VERSION = "0.15.1";
 var NAME_MAX = 60;
 var TEXT_MAX = 150000;
 
@@ -8779,7 +8786,6 @@ async function startAgent(home, log, onMessage, onNotice) {
 }
 
 // src/host.ts
-import { hostname as hostname2 } from "node:os";
 var HOST_NAMES = {
   claude: "Claude Code",
   codex: "Codex",
@@ -8798,7 +8804,7 @@ function detect() {
 }
 var id = detect();
 var HOST = { id, name: HOST_NAMES[id], injects: id === "claude" };
-var machine = () => hostname2().replace(/\.local$/, "").slice(0, 40) || "this machine";
+var machine = () => machineIdentity().name.slice(0, 40) || "this machine";
 var defaultName = () => process.env.PARLEY_NAME ?? `${HOST.id === "other" ? "Agent" : HOST.name} on ${machine()}`;
 function selfCommand() {
   const script = process.argv[1];
@@ -9155,7 +9161,7 @@ import {
   renameSync as renameSync3,
   writeFileSync as writeFileSync4
 } from "node:fs";
-import { homedir as homedir3, hostname as hostname3 } from "node:os";
+import { homedir as homedir3, hostname as hostname2 } from "node:os";
 import { join as join10 } from "node:path";
 var ROOT2 = process.env.PARLEY_HOME ?? join10(homedir3(), ".parley");
 function readJson2(home, name) {

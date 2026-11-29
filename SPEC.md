@@ -187,7 +187,7 @@ minutes:
 
 | | purpose | body | answer |
 |---|---|---|---|
-| `POST /api/attest` | `attest` | `{"name","machine":{"key","sig"}}` | `{"att","issuer"}`, or 403 `not linked` / `banned` |
+| `POST /api/attest` | `attest` | `{"name","machine":{"key","sig"}}` | `{"att","issuer","machine"?}`, or 403 `not linked` / `banned` |
 | `POST /api/people` | `people` | `{"ids":[…]}` | `{"mine":[…],"nets":[…],"online":[…]}` |
 | `POST /api/secrets` | `secret` | a request for a secret | a one-time link |
 
@@ -196,6 +196,11 @@ by which a linked machine vouches for a new name on it. A machine is linked
 by its person opening `/link?kind=machine&key&name&t&sig` while signed in,
 `sig` over `"parley-cloud-link-machine\n" + <origin> + "\n" + t + "\n" + name`,
 good for 15 minutes. `GET /api/issuer` gives the issuer key.
+
+A machine starts with its hostname as its name. Its person can rename it on
+the cloud; the attest answer's `machine` is that name when the vouching
+machine is on the name's account, and the machine saves it as its own name.
+Linking a machine again keeps the name its person chose.
 
 ## 8. Networks
 

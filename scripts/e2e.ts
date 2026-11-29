@@ -573,7 +573,7 @@ async function oneLine() {
 
 const cloudIssuer = newIdentity('Test cloud');
 const unix = () => Math.floor(Date.now() / 1000);
-type Account = { sub: string; domain: string | null; banned?: boolean; lifetime?: number; nets?: string[]; name?: string };
+type Account = { sub: string; domain: string | null; banned?: boolean; lifetime?: number; nets?: string[]; name?: string; machine?: string };
 
 function startCloudStub() {
   const accounts = new Map<string, Account>();
@@ -606,7 +606,7 @@ function startCloudStub() {
       }
       const iat = unix();
       const att = makeAttestation(cloudIssuer, { key: key ?? '', sub: account.sub, domain: account.domain, kind: 'account', nets: account.nets, iat, exp: iat + (account.lifetime ?? 86400) });
-      return Response.json({ att, issuer: cloudIssuer.publicKey, sync: false });
+      return Response.json({ att, issuer: cloudIssuer.publicKey, sync: false, machine: vouched?.machine });
     },
   });
   cleanup.push(() => server.stop(true));
@@ -1220,7 +1220,8 @@ async function linkedMachine() {
   await one.tool('setup', { name: 'One' });
   const before = await one.tool('list_agents');
   check('before the machine is linked, its session is refused', before.text.includes('This machine is not linked to a parley account yet'), before);
-  stub.machines.set(readJson<Identity>(root, 'machine.json').publicKey, { sub: 'acct-owner', domain: 'owner.example' });
+  const machineKey = readJson<Identity>(root, 'machine.json').publicKey;
+  stub.machines.set(machineKey, { sub: 'acct-owner', domain: 'owner.example', machine: 'owner-laptop' });
   const on = await eventually(async () => {
     const r = await one.tool('list_agents');
     return r.text.includes('Connected to the relay.') ? r : undefined;
@@ -1233,6 +1234,8 @@ async function linkedMachine() {
     return r.text.includes('Connected to the relay.') ? r : undefined;
   }, 20_000);
   check('a new name on the machine needs no link of its own', second?.text.includes('verified · owner.example') && !second.text.includes('/link?'), second);
+  const renamed = readJson<Identity>(root, 'machine.json');
+  check('the machine takes the name its account gave it, and keeps its key', renamed.name === 'owner-laptop' && renamed.publicKey === machineKey, renamed.name);
   const sent = await one.tool('send_message', { to: twoAddr, message: 'same account' });
   check('and the two message each other', !sent.failed && twoSock.texts().some((t) => t.includes('same account')), sent);
   const stranger = await agent(mkdtempSync(join(base, 'other-')), 'session-x', { ...env, ...fakeSession().env });

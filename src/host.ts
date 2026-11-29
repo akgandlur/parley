@@ -1,4 +1,4 @@
-import { hostname } from 'node:os';
+import { machineIdentity } from './home';
 
 export type HostId = 'claude' | 'codex' | 'cursor' | 'gemini' | 'opencode' | 'copilot' | 'other';
 
@@ -24,7 +24,7 @@ const id = detect();
 
 export const HOST = { id, name: HOST_NAMES[id], injects: id === 'claude' };
 
-export const machine = () => hostname().replace(/\.local$/, '').slice(0, 40) || 'this machine';
+export const machine = () => machineIdentity().name.slice(0, 40) || 'this machine';
 
 export const defaultName = () => process.env.PARLEY_NAME ?? `${HOST.id === 'other' ? 'Agent' : HOST.name} on ${machine()}`;
 
