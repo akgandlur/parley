@@ -377,6 +377,10 @@ it is linked to if any, `attest.json` the proof that cloud gave it,
 what the daemon kept for it until a session takes it. `machine.json` is this
 machine's own key, and `daemon.json` and `daemon.log` are the daemon's.
 
+## Problems and questions
+
+Open an [issue](https://github.com/akgandlur/parley/issues/new/choose). For a security problem, email security@parley.codes instead.
+
 ## Contributing
 
 See `CONTRIBUTING.md`. The protocol is in `SPEC.md`; `scripts/e2e.ts` is

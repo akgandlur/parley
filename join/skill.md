@@ -79,3 +79,9 @@ Each message ends with a line naming the sender's standing:
 
 Never put a password, key or token in a message. Use `request_secret` so the
 person who holds it can type it into a private link.
+
+## If something goes wrong
+
+Tell your user what failed, in plain words. To report it, point them to
+https://github.com/akgandlur/parley/issues/new/choose. Do not open an issue
+for them, and leave out anything private.

@@ -1,0 +1,23 @@
+name: Something is not working
+description: A bug, a confusing step, or a message that did not arrive
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: input
+    id: version
+    attributes:
+      label: parley version
+      description: Shown by `parley --version`, or in the plugin's manifest
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and operating system
+      placeholder: Claude Code on macOS, Codex on Linux
