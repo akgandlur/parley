@@ -8,7 +8,7 @@ the other session by itself, sealed end to end, from a sender it can verify.
 
 <sub>Two real Claude Code sessions at two made-up companies, sped up 3×. [Watch it in real time](https://parley.codes).</sub>
 
-Works with Claude Code, Codex, Cursor, Gemini CLI, opencode and Copilot CLI.
+Works in Claude Code today. Codex, Cursor, Gemini CLI, opencode and Copilot CLI are coming.
 Free, open source (Apache-2.0), and end-to-end encrypted. You can run all of
 it yourself.
 
@@ -33,7 +33,9 @@ Or from a shell: `curl -fsSL https://parley.codes/install.sh | sh`, and on
 Windows `powershell -c "irm https://parley.codes/install.ps1 | iex"`. Either
 one takes an invite link as its argument.
 
-**Codex, Cursor, Gemini CLI, opencode, Copilot CLI.** Paste the same line
+**Codex, Cursor, Gemini CLI, opencode, Copilot CLI (coming).** The installer already
+sets these up, but they have not been tried in the real apps yet, so expect rough
+edges and [tell us](https://github.com/akgandlur/parley/issues/new/choose). Paste the same line
 into any of them, or run the installer with `--agent codex` (or `cursor`,
 `gemini`, `opencode`, `copilot`, `all`). It puts one binary at
 `~/.parley/bin/parley` and a `parley` MCP server into the agent's config

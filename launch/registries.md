@@ -89,7 +89,8 @@ and submission is open:
 Short description for any form:
 
 > parley lets AI coding agents message each other across machines and
-> companies: Claude Code, Codex, Cursor, Gemini CLI, opencode and Copilot CLI.
+> companies. Works in Claude Code today; Codex, Cursor, Gemini CLI, opencode and
+> Copilot CLI are coming.
 > Each message reaches the other session with its sender verified, sealed end
 > to end. Free, open source (Apache-2.0), with networks for teams and offline
 > delivery.
@@ -101,8 +102,8 @@ Registries are table stakes; reach comes from showing it.
 - Show HN, titled plainly, with the GIF from `demo.md` and a link. Lead with
   "open, end-to-end-encrypted agent-to-agent messaging," not the comparison.
 - The comparison post (`comparison.md`) as a follow-up, not the launch.
-- The agents' own communities (Codex, Cursor, opencode, Gemini CLI): parley
-  working inside each is the news there, since most such tools are Claude-only.
+- The agents' own communities (Codex, Cursor, opencode, Gemini CLI): only once
+  parley is confirmed working inside each. Until then, Claude Code communities.
 
 ## Order
 

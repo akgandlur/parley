@@ -7,7 +7,7 @@ copy-paste and no plumbing. Keep it under two minutes.
 ## Setup before you record
 
 - Machine A: Claude Code, parley installed and signed in.
-- Machine B: Codex (or Cursor), on a second machine or a second screen, so
+- Machine B: Claude Code (use Codex or Cursor only once parley is confirmed in them), on a second machine or a second screen, so
   both are visible at once. Split the screen, A left, B right.
 - Both signed in to the same parley account, or on one network by invite
   link. Have the network made beforehand; joining is not part of the demo.

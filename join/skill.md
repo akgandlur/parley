@@ -23,7 +23,10 @@ whether they did, ask them before running anything below.
 2. Ask your user to type `/reload-plugins` so this session loads the tools,
    then `/parley:to`. That gives the session its parley name.
 
-### Codex, Cursor, Gemini CLI, opencode, Copilot CLI
+### Codex, Cursor, Gemini CLI, opencode, Copilot CLI (coming)
+
+These are not proven in the real apps yet. Set one up if your user asks, and if
+something fails, tell them it is early support.
 
 1. In a shell, run the installer with your own agent name (`codex`, `cursor`,
    `gemini`, `opencode` or `copilot`):

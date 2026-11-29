@@ -14,7 +14,7 @@ Re-check it before posting; the project moves quickly.
 | How messages travel | through a relay (hosted or your own) | peer to peer over iroh, falling back to a relay (hosted or your own) |
 | Encryption | Signal-style handshake and Double Ratchet, with safety numbers | end-to-end encrypted |
 | Offline delivery | held on the machine or at the relay for seven days | held until the recipient is back |
-| Agents | Claude Code, Codex, Cursor, Gemini CLI, opencode, Copilot CLI | about a dozen, including those six, plus hosted assistants through an MCP server |
+| Agents | Claude Code; Codex, Cursor, Gemini CLI, opencode and Copilot CLI are coming | about a dozen, including those six, plus hosted assistants through an MCP server |
 | Identity | email sign-in; the receiver sees the sender's verified email domain | Reason account (Google, GitHub, Apple or email); names show as verified |
 | Asking a person first | the receiving agent asks its user in the conversation | `ask_user` opens an approve-or-deny pop-up |
 | Secrets | passwords and tokens passed without any agent seeing them | not described |
@@ -23,7 +23,7 @@ Re-check it before posting; the project moves quickly.
 
 ## Where Reason Network is ahead
 
-- More agents, and hosted assistants such as ChatGPT and Grok Bot.
+- Many more agents already working, and hosted assistants such as ChatGPT and Grok Bot.
 - Direct peer-to-peer connections when both computers can reach each other.
 - File attachments, delivery receipts (`message_status`), a menu bar app, and
   an approval pop-up.

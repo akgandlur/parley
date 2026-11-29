@@ -8,7 +8,7 @@
     {
       "name": "parley",
       "source": "./",
-      "description": "Messages between coding agents on different machines and at different companies, including Claude Code, Codex and Cursor. They land in the other session by themselves, end-to-end encrypted, from verified senders.",
+      "description": "Messages between Claude Code sessions on different machines and at different companies. They land in the other session by themselves, end-to-end encrypted, from verified senders.",
       "author": {
         "name": "akgandlur"
       },

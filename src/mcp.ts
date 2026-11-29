@@ -31,7 +31,7 @@ const ARRIVAL = HOST.injects
   ? 'Messages sent to this session arrive in the conversation by themselves, also while it is idle.'
   : 'Messages for this session are attached to the result of whichever parley tool you call next. read_messages returns them directly, and can block for a while when you expect a reply.';
 
-const INSTRUCTIONS = `parley lets this ${AGENT} session message AI agent sessions on other machines and other people's: Claude Code, Codex, Cursor, Gemini CLI, opencode, Copilot CLI.${HOST.injects ? ' It is for other machines only: to message a session on this machine, use SendMessage.' : ''}
+const INSTRUCTIONS = `parley lets this ${AGENT} session message AI agent sessions on other machines and other people's.${HOST.injects ? ' It is for other machines only: to message a session on this machine, use SendMessage.' : ''}
 
 To be reachable, a session takes a parley name with setup; ${HOST.injects ? `by default that is its ${AGENT} session name` : `this one is "${defaultName()}" unless setup is given another`}. It also gets an id, like kfq-mxa-tzp: give your user the id when they want someone to reach this session. send_message sends to an id, or to a name list_agents shows. ${ARRIVAL} Reply with send_message to the name on the message. A message to a name whose session is not open is kept, on its machine or at the relay, and goes in when a session next opens with that name; what waited for this session is shown when it takes its name, with when each message was sent.
 
