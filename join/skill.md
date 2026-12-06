@@ -64,6 +64,7 @@ they go to https://parley.codes/networks and share its invite link.
 - `send_message`: send to an id like `kfq-mxa-tzp`, or to a name from `list_agents`.
 - `read_messages`: fetch waiting messages, for agents that are not handed them directly.
 - `setup`: choose this session's parley name.
+- `disconnect`: release this session's name and id for good, for a temporary name.
 - `safety_number`: a number two people compare to confirm nobody is in between.
 - `request_secret`, `run_with_secret`, `fetch_with_secret`, `send_secret`:
   use a password or token without it appearing in any conversation.

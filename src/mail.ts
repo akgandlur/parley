@@ -93,6 +93,10 @@ export class Mail {
     return { bundle: { key: box.key, spk: box.spk, ...(opk ? { opk } : {}) }, left: box.opks.length };
   }
 
+  drop(id: string) {
+    if (this.boxes.delete(id)) this.changed(id);
+  }
+
   left = (id: string) => this.boxes.get(id)?.opks.length ?? 0;
 
   hold(from: string, to: string, payload: unknown, bytes: number): 'held' | 'no mailbox' | 'full' {

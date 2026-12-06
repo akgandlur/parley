@@ -86,6 +86,8 @@ whichever Claude happens to be open.
 
 - `setup`: give this session its parley name, by default its Claude Code
   session name. Claude answers with the id to give out.
+- `disconnect`: release this session's name and id for good. The relay drops
+  its mail, this machine deletes its keys, and the name can be taken again.
 - `list_agents`: this session's parley name and id, whether it is
   connected, and the names it can message: your sessions elsewhere, everyone
   on your networks, and everyone you have exchanged a message with.

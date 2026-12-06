@@ -341,6 +341,20 @@ B, and when. It can withhold B's one-time keys, or hand out its own in their
 place, and gains nothing by it: the secret also needs the private half of
 `spk`, which is signed.
 
+A name that is given up says so:
+
+```
+client → relay   {"t":"forget"}
+relay → client   {"t":"forgotten"}
+```
+
+The relay drops the mailbox of the authenticated id, with its prekeys and
+every frame held in it, and answers `forgotten`. A relay that does not keep
+the mail passes the request to the one that does. Afterwards a `send` with
+`hold` to that id is `undeliverable` with `no mailbox`, as for a name that
+never left keys. The reference client does this from its `disconnect` tool,
+then deletes the name's keys and conversations from the machine.
+
 ## 13. The daemon
 
 A machine may run one **daemon**, a background process that holds the relay

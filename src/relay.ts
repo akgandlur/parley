@@ -289,6 +289,9 @@ export function startRelay(port: number, hostname: string, opts: RelayOptions = 
         if (got && got.left < OPKS_LOW) tellLeft(msg.id, got.left);
       } else if (msg.op === 'took' && typeof msg.from === 'string') {
         mail.took(msg.from, Number(msg.seq));
+      } else if (msg.op === 'drop' && typeof msg.from === 'string') {
+        mail.drop(msg.from);
+        back({ t: 'mail', op: 'forgotten', to: msg.from });
       }
       return;
     }
@@ -297,6 +300,7 @@ export function startRelay(port: number, hostname: string, opts: RelayOptions = 
     if (msg.op === 'held' || msg.op === 'undeliverable') to.send(JSON.stringify({ t: msg.op, to: msg.target, ref: msg.ref, ...(msg.why ? { why: msg.why } : {}) }));
     else if (msg.op === 'left') to.send(JSON.stringify({ t: 'prekeys', left: msg.left }));
     else if (msg.op === 'error') to.send(JSON.stringify({ t: 'prekeys', error: msg.error }));
+    else if (msg.op === 'forgotten') to.send(JSON.stringify({ t: 'forgotten' }));
     else if (msg.op === 'bundle') {
       const { t: _t, op: _op, to: _to, ...rest } = msg;
       to.send(JSON.stringify({ t: 'prekeys', ...rest }));
@@ -441,6 +445,16 @@ export function startRelay(port: number, hostname: string, opts: RelayOptions = 
     }
   }
 
+  function dropMail(ws: ServerWebSocket<Conn>) {
+    const me = ws.data.address!;
+    if (mail) {
+      mail.drop(me);
+      ws.send(JSON.stringify({ t: 'forgotten' }));
+    } else if (!toKeeper({ t: 'mail', op: 'drop', from: me })) {
+      ws.send(JSON.stringify({ t: 'forgotten' }));
+    }
+  }
+
   function clientIp(req: Request, peer: string): string {
     if (!LOOPBACK.has(peer)) return peer;
     const hops = req.headers.get('x-forwarded-for')?.split(',');
@@ -528,6 +542,7 @@ export function startRelay(port: number, hostname: string, opts: RelayOptions = 
           return;
         }
         if (msg.t === 'prekeys') return prekeys(ws, msg);
+        if (msg.t === 'forget') return dropMail(ws);
         if (msg.t === 'took') {
           if (mail) mail.took(ws.data.address, Number(msg.seq));
           else toKeeper({ t: 'mail', op: 'took', from: ws.data.address, seq: msg.seq });

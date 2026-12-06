@@ -136,6 +136,7 @@ export async function startAgent(
   const acks = new Map<string, { to: string; body: Record<string, unknown>; resolve: (s: Sent) => void; reject: (e: Error) => void }>();
   const left = new Map<string, { to: string; at: number; told?: boolean }>();
   const bundles = new Map<string, { resolve: (b: Bundle | undefined) => void }>();
+  let forgotten = () => {};
   const seen = new Set<string>();
   const told = new Map<string, number>();
 
@@ -343,6 +344,8 @@ export async function startAgent(
       wait.resolve({ name: contactName(wait.to), outcome: 'relay' });
       // They may not have this conversation when back: again, with a handshake from their prekeys.
       if (convs.get(wait.to)?.mail === undefined) void remail(wait.to, wait.body, id);
+    } else if (msg.t === 'forgotten') {
+      forgotten();
     } else if (msg.t === 'prekeys') {
       if (typeof msg.id === 'string') {
         const waiting = bundles.get(msg.id);
@@ -650,6 +653,18 @@ export async function startAgent(
       }
     },
     secrets,
+    async forget() {
+      if (!socket || !ready) throw new Error(`not connected to the relay, so it cannot be told to forget this name: ${relayError}`);
+      const ws = socket;
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('the relay did not confirm that it forgot this name')), ANSWER_MS);
+        forgotten = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+        ws.send(JSON.stringify({ t: 'forget' }));
+      });
+    },
     safetyNumber(to: string): string {
       const theirs = loadContacts()[to]?.key;
       if (!theirs) throw new Error(`no message has been exchanged with ${to} yet, so there is no key of theirs to compare`);

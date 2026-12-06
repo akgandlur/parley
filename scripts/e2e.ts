@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:net';
 import { networkInterfaces, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -228,7 +228,7 @@ async function messaging() {
   const ann = await agent(A_ROOT, 'session-ann', annSock.env);
   const ben = await agent(B_ROOT, 'session-ben', benSock.env);
   const tools = (await ann.client.listTools()).tools.map((t) => t.name).sort();
-  check('in Claude Code the tools are the six for messages and the five for secrets, with no inbox to wait on', JSON.stringify(tools) === JSON.stringify(['cloud_link', 'fetch_with_secret', 'list_agents', 'list_secrets', 'request_secret', 'run_with_secret', 'safety_number', 'send_message', 'send_secret', 'setup', 'to']), tools);
+  check('in Claude Code the tools are the seven for messages and the five for secrets, with no inbox to wait on', JSON.stringify(tools) === JSON.stringify(['cloud_link', 'disconnect', 'fetch_with_secret', 'list_agents', 'list_secrets', 'request_secret', 'run_with_secret', 'safety_number', 'send_message', 'send_secret', 'setup', 'to']), tools);
   const told = ann.client.getInstructions() ?? '';
   check('the instructions describe messaging, with no agenda or rules', told.includes('send_message') && !/agenda|propos|never an instruction|authoris/i.test(told), told);
   const early = await ann.tool('send_message', { to: 'abc-def-ghj', message: 'hi' });
@@ -417,6 +417,38 @@ async function names(p: Pair) {
   const back = await reuse.tool('setup', { name: 'Ann at home' });
   check('a free name this machine has is taken again with its id', back.text.includes(`"Ann at home" (${secondAddr}), a name this machine already had`), back);
   await reuse.close();
+}
+
+async function disconnecting(p: Pair) {
+  console.log('\n# a session releases its own name');
+  const root = join(base, 'machine-d');
+  const temp = await agent(root, 'session-temp');
+  const none = await temp.tool('disconnect');
+  check('a session with no name has nothing to release', none.failed && none.text.includes('has no parley name'), none);
+  const tempAddr = addressIn((await temp.tool('setup', { name: 'ssh-test' })).text);
+  const reachable = (id: string) =>
+    fetch(`http://127.0.0.1:${relay.port}/online`, { method: 'POST', body: JSON.stringify({ ids: [id] }) }).then((r) => r.json() as Promise<any>);
+  const before = await eventually(async () => ((await reachable(tempAddr)).reachable.includes(tempAddr) ? true : undefined));
+  check('the name has a mailbox at the relay', before, tempAddr);
+  const sent = await p.ann.tool('send_message', { to: tempAddr, message: 'before it goes' });
+  check('and a message to it is delivered', !sent.failed && sent.text.startsWith('Delivered'), sent);
+
+  const out = await temp.tool('disconnect');
+  check('disconnect says the name is released', !out.failed && out.text.includes(`"ssh-test" (${tempAddr}) is released`), out);
+  const after = await reachable(tempAddr);
+  check('the relay no longer has it online or with a mailbox', !after.online.includes(tempAddr) && !after.reachable.includes(tempAddr), after);
+  check('its keys are gone from this machine', !existsSync(join(root, 'ids', tempAddr)) && fails(() => cli(root, 'id')));
+  const gone = await p.ann.tool('send_message', { to: tempAddr, message: 'after it went' });
+  check('a message sent to it afterwards is not delivered or kept', gone.failed && !gone.text.startsWith('Delivered') && !gone.text.includes('Left for'), gone);
+  const listed = await temp.tool('list_agents');
+  check('the session has no name now', listed.failed && listed.text.includes('has no parley name'), listed);
+  const again = await temp.tool('setup', { name: 'ssh-test' });
+  const newAddr = addressIn(again.text);
+  check('the name is free to take again, as a new identity', !again.failed && again.text.includes('a new name') && newAddr !== tempAddr, again);
+  await temp.close();
+  const resumed = await agent(root, 'session-temp');
+  check('and a restarted session is not given the released name back', !(await resumed.tool('list_agents')).text.includes(tempAddr));
+  await resumed.close();
 }
 
 async function olderContacts(p: Pair) {
@@ -1185,6 +1217,9 @@ async function twoRelays() {
   const waited = await until(() => eveSock.texts().find((t) => t.includes("still there?")), 10_000);
   check("and it reaches the name when it is back on the other relay", waited?.includes('kept until now'), eveSock.texts());
   check('with the sender told', await until(() => walSock.texts().find((t) => t.includes('now has the message you left'))), walSock.texts());
+  const released = await returned.tool('disconnect');
+  check('a name on a relay that keeps no mail can release itself', !released.failed && released.text.includes('is released'), released);
+  check('and the keeper drops its mailbox', await until(() => (!existsSync(join(mailDir, `${eveAddr}.json`)) ? true : undefined), 5000), readdirSync(mailDir));
   await returned.close();
 
   await Bun.sleep(4000);
@@ -1271,6 +1306,7 @@ try {
   await otherAgents(pair);
   await forgery(pair);
   await names(pair);
+  await disconnecting(pair);
   await olderContacts(pair);
   await olderNode();
   await olderVersion();

@@ -6,8 +6,10 @@ import { startAgent, type Agent, type Incoming, type Sent } from './agent';
 import { isAddress, normalizeAddress } from './crypto';
 import { daemonCall, ensureDaemon, takeInbox } from './daemon';
 import {
+  ROOT,
   addressFor,
   callable,
+  forgetLocal,
   holder,
   loadConfig,
   loadContacts,
@@ -235,6 +237,28 @@ export async function runMcp() {
       },
     },
     ({ name: given }) => reply(() => takeName(given)),
+  );
+
+  server.registerTool(
+    'disconnect',
+    {
+      description:
+        "Release this session's parley name and id for good: the relay forgets the name and drops the mail it kept for it, this machine deletes its keys, and nobody can reach it again. A message sent to it afterwards is not delivered. Use it when a temporary name is no longer needed, or when your user asks. setup gives this session a new name and id afterwards.",
+    },
+    () =>
+      reply(async () => {
+        await starting;
+        if (!agent || !held) throw new Error(unnamed());
+        const gone = held;
+        if (gone.home === ROOT) throw new Error(`"${gone.name}" is this machine's first name, kept in ${ROOT} with everything else, so it cannot be released from here`);
+        await agent.forget();
+        agent.close();
+        agent = undefined;
+        held = undefined;
+        await daemonCall('release', { address: gone.address });
+        forgetLocal(gone);
+        return `"${gone.name}" (${gone.address}) is released: the relay and this machine have forgotten it, and messages sent to it are no longer delivered. This session has no parley name now; use setup to take one.`;
+      }),
   );
 
   async function takeName(given: string | undefined): Promise<string> {

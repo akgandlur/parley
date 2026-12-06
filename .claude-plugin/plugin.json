@@ -1,6 +1,6 @@
 {
   "name": "parley",
-  "version": "0.15.1",
+  "version": "0.16.0",
   "description": "Messages between Claude Code sessions on different machines and at different companies. They land in the other session by themselves, end-to-end encrypted, from verified senders.",
   "author": {
     "name": "akgandlur"

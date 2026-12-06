@@ -5,6 +5,7 @@ import {
   readFileSync,
   readdirSync,
   renameSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs';
 import { homedir, hostname } from 'node:os';
@@ -178,4 +179,11 @@ export function take(address: string) {
   }
   claims[address] = { pid: process.pid, session: SESSION, dir: process.cwd() };
   writeJson(ROOT, 'claims.json', claims);
+}
+
+export function forgetLocal(local: Local) {
+  const claims = loadClaims();
+  delete claims[local.address];
+  writeJson(ROOT, 'claims.json', claims);
+  rmSync(local.home, { recursive: true, force: true });
 }

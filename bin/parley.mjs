@@ -7074,6 +7074,7 @@ import {
   readFileSync,
   readdirSync,
   renameSync,
+  rmSync,
   writeFileSync
 } from "node:fs";
 import { homedir, hostname } from "node:os";
@@ -7201,6 +7202,12 @@ function take(address) {
   claims[address] = { pid: process.pid, session: SESSION, dir: process.cwd() };
   writeJson(ROOT, "claims.json", claims);
 }
+function forgetLocal(local) {
+  const claims = loadClaims();
+  delete claims[local.address];
+  writeJson(ROOT, "claims.json", claims);
+  rmSync(local.home, { recursive: true, force: true });
+}
 
 // src/account.ts
 var RENEW_LEFT_MS = 18 * 3600000;
@@ -7252,19 +7259,19 @@ function normalizeAddress2(input) {
 
 // src/daemon.ts
 import { createHash as createHash5 } from "node:crypto";
-import { closeSync, existsSync as existsSync8, openSync, readFileSync as readFileSync4, rmSync as rmSync4, statSync, truncateSync, writeSync } from "node:fs";
+import { closeSync, existsSync as existsSync8, openSync, readFileSync as readFileSync4, rmSync as rmSync5, statSync, truncateSync, writeSync } from "node:fs";
 import { connect as connect2, createServer } from "node:net";
 import { join as join8 } from "node:path";
 
 // src/agent.ts
 import { randomBytes as randomBytes2 } from "node:crypto";
-import { existsSync as existsSync7, rmSync as rmSync3 } from "node:fs";
+import { existsSync as existsSync7, rmSync as rmSync4 } from "node:fs";
 import { connect } from "node:net";
 import { join as join7 } from "node:path";
 
 // src/account.ts
 import { createHash as createHash2 } from "node:crypto";
-import { existsSync as existsSync2, rmSync } from "node:fs";
+import { existsSync as existsSync2, rmSync as rmSync2 } from "node:fs";
 import { join as join2 } from "node:path";
 var RENEW_LEFT_MS2 = 18 * 3600000;
 var CHECK_MS2 = 2 * 60000;
@@ -7461,7 +7468,7 @@ ${createHash2("sha256").update(body).digest("hex")}`)
     },
     unlink() {
       writeJson(home, "cloud.json", { url: null });
-      rmSync(join2(home, "attest.json"), { force: true });
+      rmSync2(join2(home, "attest.json"), { force: true });
       url = undefined;
       attest = undefined;
       refusal = undefined;
@@ -7471,7 +7478,7 @@ ${createHash2("sha256").update(body).digest("hex")}`)
 }
 
 // src/mail.ts
-import { chmodSync as chmodSync2, mkdirSync as mkdirSync2, readdirSync as readdirSync2, readFileSync as readFileSync2, renameSync as renameSync2, rmSync as rmSync2, writeFileSync as writeFileSync2 } from "node:fs";
+import { chmodSync as chmodSync2, mkdirSync as mkdirSync2, readdirSync as readdirSync2, readFileSync as readFileSync2, renameSync as renameSync2, rmSync as rmSync3, writeFileSync as writeFileSync2 } from "node:fs";
 import { join as join3 } from "node:path";
 
 // src/ratchet.ts
@@ -7718,7 +7725,7 @@ class Mail {
       try {
         const box = this.boxes.get(id);
         if (!box) {
-          rmSync2(path, { force: true });
+          rmSync3(path, { force: true });
           continue;
         }
         writeFileSync2(`${path}.part`, JSON.stringify(box), { mode: 384 });
@@ -7753,6 +7760,10 @@ class Mail {
     const opk = box.opks.shift();
     this.changed(id);
     return { bundle: { key: box.key, spk: box.spk, ...opk ? { opk } : {} }, left: box.opks.length };
+  }
+  drop(id) {
+    if (this.boxes.delete(id))
+      this.changed(id);
   }
   left = (id) => this.boxes.get(id)?.opks.length ?? 0;
   hold(from, to, payload, bytes) {
@@ -8165,7 +8176,7 @@ ${code}`) }, hkdf, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
 }
 
 // src/types.ts
-var VERSION = "0.15.1";
+var VERSION = "0.16.0";
 var NAME_MAX = 60;
 var TEXT_MAX = 150000;
 
@@ -8206,7 +8217,7 @@ async function retireOldNode(home, log) {
     try {
       process.kill(info.pid, "SIGTERM");
     } catch {}
-    rmSync3(join7(home, "node.json"), { force: true });
+    rmSync4(join7(home, "node.json"), { force: true });
   }
   log(`stopped the older parley node (pid ${info.pid})`);
 }
@@ -8236,6 +8247,7 @@ async function startAgent(home, log, onMessage, onNotice) {
   const acks = new Map;
   const left = new Map;
   const bundles = new Map;
+  let forgotten = () => {};
   const seen = new Set;
   const told = new Map;
   const account = startAccount(home, me, log, (att) => {
@@ -8451,6 +8463,8 @@ async function startAgent(home, log, onMessage, onNotice) {
       wait.resolve({ name: contactName(wait.to), outcome: "relay" });
       if (convs.get(wait.to)?.mail === undefined)
         remail(wait.to, wait.body, id);
+    } else if (msg.t === "forgotten") {
+      forgotten();
     } else if (msg.t === "prekeys") {
       if (typeof msg.id === "string") {
         const waiting = bundles.get(msg.id);
@@ -8769,6 +8783,19 @@ async function startAgent(home, log, onMessage, onNotice) {
       }
     },
     secrets,
+    async forget() {
+      if (!socket || !ready)
+        throw new Error(`not connected to the relay, so it cannot be told to forget this name: ${relayError}`);
+      const ws = socket;
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("the relay did not confirm that it forgot this name")), ANSWER_MS);
+        forgotten = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+        ws.send(JSON.stringify({ t: "forget" }));
+      });
+    },
     safetyNumber(to) {
       const theirs = loadContacts()[to]?.key;
       if (!theirs)
@@ -8899,7 +8926,7 @@ async function runDaemon() {
         for (let n = 0;n < 50 && alive2(pid); n++)
           await new Promise((r) => setTimeout(r, 100));
       }
-      rmSync4(lock, { force: true });
+      rmSync5(lock, { force: true });
     }
   }
   try {
@@ -8909,7 +8936,7 @@ async function runDaemon() {
   const token = createHash5("sha256").update(String(process.pid) + Math.random()).digest("base64url");
   const sock = socketPath();
   if (process.platform !== "win32")
-    rmSync4(sock, { force: true });
+    rmSync5(sock, { force: true });
   const agents = new Map;
   const yielded = new Map;
   let stopping = false;
@@ -8982,10 +9009,10 @@ async function runDaemon() {
     for (const address of [...agents.keys()])
       await letGo(address, why);
     server.close();
-    rmSync4(join8(ROOT, INFO), { force: true });
-    rmSync4(lock, { force: true });
+    rmSync5(join8(ROOT, INFO), { force: true });
+    rmSync5(lock, { force: true });
     if (process.platform !== "win32")
-      rmSync4(sock, { force: true });
+      rmSync5(sock, { force: true });
     process.exit(0);
   }
   async function serve(line) {
@@ -9159,6 +9186,7 @@ import {
   readFileSync as readFileSync6,
   readdirSync as readdirSync3,
   renameSync as renameSync3,
+  rmSync as rmSync6,
   writeFileSync as writeFileSync4
 } from "node:fs";
 import { homedir as homedir3, hostname as hostname2 } from "node:os";
@@ -23890,7 +23918,7 @@ class StdioServerTransport {
 
 // src/daemon.ts
 import { spawn as spawn2 } from "node:child_process";
-import { closeSync as closeSync2, existsSync as existsSync11, openSync as openSync2, readFileSync as readFileSync7, rmSync as rmSync5, statSync as statSync2, truncateSync as truncateSync2, writeSync as writeSync2 } from "node:fs";
+import { closeSync as closeSync2, existsSync as existsSync11, openSync as openSync2, readFileSync as readFileSync7, rmSync as rmSync7, statSync as statSync2, truncateSync as truncateSync2, writeSync as writeSync2 } from "node:fs";
 import { connect as connect3, createServer as createServer2 } from "node:net";
 import { join as join11 } from "node:path";
 var INFO2 = "daemon.json";
@@ -23975,10 +24003,10 @@ function takeInbox(home) {
     return [];
   try {
     const entries = readJson(home, "inbox.json");
-    rmSync5(path, { force: true });
+    rmSync7(path, { force: true });
     return entries;
   } catch (err) {
-    rmSync5(path, { force: true });
+    rmSync7(path, { force: true });
     return [{ at: new Date().toISOString(), notice: `parley: what waited for this name could not be read: ${explain3(err)}` }];
   }
 }
@@ -24247,6 +24275,23 @@ async function runMcp() {
       name: string2().trim().min(1).max(NAME_MAX).optional().describe(`The name others will see; ${HOST.injects ? `this session's ${AGENT} name` : `"${defaultName()}"`} if left out`)
     }
   }, ({ name: given }) => reply(() => takeName(given)));
+  server.registerTool("disconnect", {
+    description: "Release this session's parley name and id for good: the relay forgets the name and drops the mail it kept for it, this machine deletes its keys, and nobody can reach it again. A message sent to it afterwards is not delivered. Use it when a temporary name is no longer needed, or when your user asks. setup gives this session a new name and id afterwards."
+  }, () => reply(async () => {
+    await starting;
+    if (!agent || !held)
+      throw new Error(unnamed());
+    const gone = held;
+    if (gone.home === ROOT)
+      throw new Error(`"${gone.name}" is this machine's first name, kept in ${ROOT} with everything else, so it cannot be released from here`);
+    await agent.forget();
+    agent.close();
+    agent = undefined;
+    held = undefined;
+    await daemonCall2("release", { address: gone.address });
+    forgetLocal(gone);
+    return `"${gone.name}" (${gone.address}) is released: the relay and this machine have forgotten it, and messages sent to it are no longer delivered. This session has no parley name now; use setup to take one.`;
+  }));
   async function takeName(given) {
     const name = given ?? myName();
     if (!name)
@@ -24800,6 +24845,9 @@ function startRelay(port, hostname, opts = {}) {
           tellLeft(msg.id, got.left);
       } else if (msg.op === "took" && typeof msg.from === "string") {
         mail.took(msg.from, Number(msg.seq));
+      } else if (msg.op === "drop" && typeof msg.from === "string") {
+        mail.drop(msg.from);
+        back({ t: "mail", op: "forgotten", to: msg.from });
       }
       return;
     }
@@ -24812,6 +24860,8 @@ function startRelay(port, hostname, opts = {}) {
       to.send(JSON.stringify({ t: "prekeys", left: msg.left }));
     else if (msg.op === "error")
       to.send(JSON.stringify({ t: "prekeys", error: msg.error }));
+    else if (msg.op === "forgotten")
+      to.send(JSON.stringify({ t: "forgotten" }));
     else if (msg.op === "bundle") {
       const { t: _t, op: _op, to: _to, ...rest } = msg;
       to.send(JSON.stringify({ t: "prekeys", ...rest }));
@@ -24949,6 +24999,15 @@ function startRelay(port, hostname, opts = {}) {
       ws.send(JSON.stringify({ t: "prekeys", error: "this relay keeps no mail" }));
     }
   }
+  function dropMail(ws) {
+    const me = ws.data.address;
+    if (mail) {
+      mail.drop(me);
+      ws.send(JSON.stringify({ t: "forgotten" }));
+    } else if (!toKeeper({ t: "mail", op: "drop", from: me })) {
+      ws.send(JSON.stringify({ t: "forgotten" }));
+    }
+  }
   function clientIp(req, peer) {
     if (!LOOPBACK2.has(peer))
       return peer;
@@ -25041,6 +25100,8 @@ function startRelay(port, hostname, opts = {}) {
         }
         if (msg.t === "prekeys")
           return prekeys(ws, msg);
+        if (msg.t === "forget")
+          return dropMail(ws);
         if (msg.t === "took") {
           if (mail)
             mail.took(ws.data.address, Number(msg.seq));
